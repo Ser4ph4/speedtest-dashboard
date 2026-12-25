@@ -3,799 +3,453 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SpeedWatch · Dashboard</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M20 70A40 40 0 1 1 80 70' fill='none' stroke='%233fb950' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M50 50 75 30' stroke='%23f0883e' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         :root {
             --bg: #0d1117;
             --surface: #161b22;
-            --surface2: #1c2128;
             --border: #30363d;
             --text: #e6edf3;
             --muted: #8b949e;
             --dl: #3fb950;
-            /* download  — green  */
             --ul: #58a6ff;
-            /* upload    — blue   */
             --ping: #f0883e;
-            /* ping      — orange */
             --jitter: #bc8cff;
-            /* jitter    — purple */
-            --accent: #3fb950;
-            --radius: 10px;
+            color-scheme: dark
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
         }
 
         body {
             background: var(--bg);
             color: var(--text);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-            font-size: 14px;
-            min-height: 100vh;
+            font: 14px system-ui, -apple-system, 'Segoe UI', sans-serif
         }
 
-        /* ── Nav ─────────────────────────────────────── */
         nav {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: .75rem 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
             position: sticky;
             top: 0;
-            z-index: 100;
-        }
-
-        .nav-logo {
+            z-index: 10;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: .6rem;
+            padding: .7rem 1.5rem;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border)
+        }
+
+        nav::before {
+            content: '';
+            position: absolute;
+            inset: 0 0 auto;
+            height: 2px;
+            background: linear-gradient(90deg, var(--dl), var(--ul))
+        }
+
+        .logo {
+            font-size: 1.1rem;
             font-weight: 700;
-            font-size: 1.05rem;
-            letter-spacing: -.02em;
-            text-decoration: none;
+            margin-right: auto
+        }
+
+        .logo b {
+            color: var(--dl)
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        button,
+        select,
+        .btn {
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .35rem .8rem;
+            font: inherit;
+            font-size: .8rem;
+            cursor: pointer;
+            text-decoration: none
+        }
+
+        button:hover,
+        select:hover,
+        .btn:hover {
             color: var(--text);
+            border-color: var(--dl)
         }
 
-        .nav-logo span {
-            color: var(--accent);
+        button[aria-pressed=true] {
+            color: var(--dl);
+            border-color: var(--dl);
+            background: #3fb9501f
         }
 
-        nav .spacer {
-            flex: 1;
+        :focus-visible {
+            outline: 2px solid var(--ul);
+            outline-offset: 2px
         }
 
-        .nav-controls {
+        #hosts {
             display: flex;
-            align-items: center;
-            gap: .6rem;
             flex-wrap: wrap;
+            gap: .35rem
         }
 
-        /* ── Filter pills ────────────────────────────── */
-        .pill-group {
-            display: flex;
-            gap: .4rem;
-            flex-wrap: wrap;
-        }
-
-        .pill {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            border-radius: 20px;
-            padding: .3rem .85rem;
-            font-size: .82rem;
-            cursor: pointer;
-            transition: all .15s;
-            white-space: nowrap;
-        }
-
-        .pill:hover,
-        .pill.active {
-            background: rgba(63, 185, 80, .15);
-            border-color: rgba(63, 185, 80, .4);
-            color: var(--accent);
-        }
-
-        select {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            border-radius: 8px;
-            padding: .32rem .7rem;
-            font-size: .82rem;
-            cursor: pointer;
-            outline: none;
-        }
-
-        .btn-logout {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            border-radius: 8px;
-            padding: .32rem .8rem;
-            font-size: .82rem;
-            cursor: pointer;
-            transition: all .15s;
-            text-decoration: none;
-        }
-
-        .btn-logout:hover {
-            border-color: var(--ping);
-            color: var(--ping);
-        }
-
-        /* ── Main ────────────────────────────────────── */
         main {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 1.5rem;
+            max-width: 1300px;
+            margin: auto;
+            padding: 1.5rem
         }
 
-        /* ── Cards row ───────────────────────────────── */
+        h2 {
+            font-size: .95rem;
+            margin: 0 0 .8rem
+        }
+
+        #error {
+            display: block;
+            border: 1px solid #f85149;
+            color: #f85149;
+            border-radius: 8px;
+            padding: .7rem 1rem;
+            margin-bottom: 1rem
+        }
+
+        #error[hidden] {
+            display: none
+        }
+
         .cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 1rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 2rem
+        }
+
+        .box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            min-width: 0
         }
 
         .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.1rem 1.25rem;
-            position: relative;
-            overflow: hidden;
+            border-top: 2px solid var(--c)
         }
 
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
+        .card span {
+            color: var(--c);
+            font-weight: 600
         }
 
-        .card.dl::before {
-            background: var(--dl);
+        .card strong {
+            display: block;
+            font-size: 2.1rem;
+            margin: .4rem 0;
+            font-variant-numeric: tabular-nums
         }
 
-        .card.ul::before {
-            background: var(--ul);
-        }
-
-        .card.ping::before {
-            background: var(--ping);
-        }
-
-        .card.jitter::before {
-            background: var(--jitter);
-        }
-
-        .card-label {
-            font-size: .75rem;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            color: var(--muted);
-            margin-bottom: .5rem;
-            display: flex;
-            align-items: center;
-            gap: .4rem;
-        }
-
-        .card-label .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .card.dl .dot {
-            background: var(--dl);
-        }
-
-        .card.ul .dot {
-            background: var(--ul);
-        }
-
-        .card.ping .dot {
-            background: var(--ping);
-        }
-
-        .card.jitter .dot {
-            background: var(--jitter);
-        }
-
-        .card-value {
-            font-size: 2rem;
-            font-weight: 700;
-            letter-spacing: -.03em;
-            line-height: 1;
-            color: var(--text);
-        }
-
-        .card-unit {
+        .card strong small {
             font-size: .85rem;
             font-weight: 400;
             color: var(--muted);
-            margin-left: .2rem;
+            margin-left: .25rem
         }
 
-        .card-sub {
-            font-size: .78rem;
-            color: var(--muted);
-            margin-top: .4rem;
+        .card p {
+            font-size: .75rem;
+            color: var(--muted)
         }
 
-        /* ── Charts row ──────────────────────────────── */
         .charts {
             display: grid;
-            grid-template-columns: 2fr 1fr;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
             gap: 1rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 2rem
         }
 
-        @media (max-width: 900px) {
-            .charts {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .panel {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.1rem 1.25rem;
-        }
-
-        .panel-title {
-            font-size: .82rem;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            color: var(--muted);
-            margin-bottom: 1rem;
-        }
-
-        .chart-wrap {
+        .chart {
             position: relative;
+            height: 260px
         }
 
-        /* ── Table ───────────────────────────────────── */
-        .table-wrap {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            overflow: hidden;
-        }
-
-        .table-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: .9rem 1.25rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .table-header-title {
-            font-size: .82rem;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-            color: var(--muted);
-        }
-
-        .table-count {
-            font-size: .78rem;
-            color: var(--muted);
+        .table {
+            padding: 0;
+            overflow-x: auto
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: .85rem;
+            font-size: .83rem;
+            font-variant-numeric: tabular-nums
         }
 
-        thead th {
-            padding: .6rem 1rem;
+        th,
+        td {
+            padding: .55rem 1rem;
             text-align: left;
-            font-size: .75rem;
-            text-transform: uppercase;
-            letter-spacing: .05em;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border)
+        }
+
+        th {
             color: var(--muted);
-            font-weight: 500;
-            background: var(--surface2);
-            border-bottom: 1px solid var(--border);
-        }
-
-        tbody tr {
-            border-bottom: 1px solid var(--border);
-            transition: background .1s;
-        }
-
-        tbody tr:last-child {
-            border-bottom: none;
+            font-size: .75rem
         }
 
         tbody tr:hover {
-            background: rgba(255, 255, 255, .03);
+            background: #3fb9500a
         }
 
-        tbody td {
-            padding: .6rem 1rem;
-            color: var(--text);
+        a {
+            color: var(--ul)
         }
 
-        tbody td.muted {
-            color: var(--muted);
+        @media(max-width:900px) {
+            .charts {
+                grid-template-columns: minmax(0, 1fr)
+            }
         }
 
-        .badge-host {
-            display: inline-block;
-            background: rgba(88, 166, 255, .12);
-            border: 1px solid rgba(88, 166, 255, .25);
-            color: var(--ul);
-            border-radius: 6px;
-            padding: .1rem .55rem;
-            font-size: .78rem;
-            font-family: monospace;
-        }
+        @media(max-width:600px) {
 
-        .val-dl {
-            color: var(--dl);
-            font-weight: 600;
-        }
+            main,
+            nav {
+                padding-inline: 1rem
+            }
 
-        .val-ul {
-            color: var(--ul);
-            font-weight: 600;
-        }
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: .6rem
+            }
 
-        .val-ping {
-            color: var(--ping);
-            font-weight: 500;
-        }
+            .card strong {
+                font-size: 1.6rem
+            }
 
-        a.result-link {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: .8rem;
-        }
-
-        a.result-link:hover {
-            color: var(--text);
-        }
-
-        /* ── Loading / empty ─────────────────────────── */
-        .skeleton {
-            opacity: .35;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 2.5rem;
-            color: var(--muted);
-            font-size: .9rem;
+            #updated {
+                display: none
+            }
         }
     </style>
 </head>
 
 <body>
-
     <nav>
-        <a class="nav-logo" href="#">Speed<span>Watch</span></a>
-        <div class="spacer"></div>
-        <div class="nav-controls">
-            <div class="pill-group" id="hostPills"></div>
-            <select id="daysSel">
-                <option value="7">7 dias</option>
-                <option value="14">14 dias</option>
-                <option value="30" selected>30 dias</option>
-                <option value="90">90 dias</option>
-                <option value="365">1 ano</option>
-                <option value="3650">Todo o histórico</option>
-            </select>
-            </select>
-            <a class="btn-logout" href="/logout">Sair</a>
-        </div>
+        <button class="logo" id="reload" title="Recarregar dados">Speed<b>Watch</b></button>
+        <span class="muted" id="updated" aria-live="polite">Carregando…</span>
+        <div id="hosts"></div>
+        <select id="days" aria-label="Período">
+            <option value="7">7 dias</option>
+            <option value="14">14 dias</option>
+            <option value="30" selected>30 dias</option>
+            <option value="90">90 dias</option>
+            <option value="365">1 ano</option>
+            <option value="3650">Histórico completo</option>
+        </select>
+        <a class="btn" href="/logout">Sair</a>
     </nav>
 
     <main>
+        <div id="error" role="alert" hidden></div>
+        <h2>Último resultado</h2>
+        <div class="cards" id="cards"></div>
 
-        <div class="cards">
-            <div class="card dl">
-                <div class="card-label"><span class="dot"></span>Download</div>
-                <div class="card-value" id="cDl">—<span class="card-unit">Mbps</span></div>
-                <div class="card-sub" id="cDlHost">Último resultado</div>
-            </div>
-            <div class="card ul">
-                <div class="card-label"><span class="dot"></span>Upload</div>
-                <div class="card-value" id="cUl">—<span class="card-unit">Mbps</span></div>
-                <div class="card-sub" id="cUlHost">Último resultado</div>
-            </div>
-            <div class="card ping">
-                <div class="card-label"><span class="dot"></span>Ping</div>
-                <div class="card-value" id="cPing">—<span class="card-unit">ms</span></div>
-                <div class="card-sub" id="cPingHost">Último resultado</div>
-            </div>
-            <div class="card jitter">
-                <div class="card-label"><span class="dot"></span>Jitter</div>
-                <div class="card-value" id="cJitter">—<span class="card-unit">ms</span></div>
-                <div class="card-sub" id="cJitterSub">Último resultado</div>
-            </div>
-        </div>
-
+        <h2>Histórico</h2>
         <div class="charts">
-            <div class="panel">
-                <div class="panel-title">Velocidade ao longo do tempo</div>
-                <div class="chart-wrap" style="height:260px">
-                    <canvas id="chartSpeed"></canvas>
-                </div>
+            <div class="box">
+                <div class="chart"><canvas id="speed" aria-label="Gráfico de download e upload"></canvas></div>
             </div>
-            <div class="panel">
-                <div class="panel-title">Latência ao longo do tempo</div>
-                <div class="chart-wrap" style="height:260px">
-                    <canvas id="chartLatency"></canvas>
-                </div>
+            <div class="box">
+                <div class="chart"><canvas id="latency" aria-label="Gráfico de ping e jitter"></canvas></div>
             </div>
         </div>
 
-        <div class="table-wrap">
-            <div class="table-header">
-                <div class="table-header-title">Resultados recentes</div>
-                <div class="table-count" id="tableCount"></div>
-            </div>
-            <div style="overflow-x:auto">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Data / Hora</th>
-                            <th>Host</th>
-                            <th>Download</th>
-                            <th>Upload</th>
-                            <th>Ping</th>
-                            <th>Jitter</th>
-                            <th>Servidor</th>
-                            <th>Link</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr>
-                            <td colspan="8" class="empty-state">Carregando…</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+        <h2>Resultados <small class="muted" id="count"></small></h2>
+        <div class="box table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data e hora</th>
+                        <th>Host</th>
+                        <th>Download</th>
+                        <th>Upload</th>
+                        <th>Ping</th>
+                        <th>Jitter</th>
+                        <th>Servidor</th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
         </div>
-
     </main>
 
     <script>
-        // ── State ────────────────────────────────────────────────────────────────
-        let activeHost = null;
-        let days = 30;
+        const $ = id => document.getElementById(id);
+        const METRICS = [
+            // chave, média, nome, unidade, cor
+            ['download_mbps', 'avg_dl', 'Download', 'Mbps', '#3fb950'],
+            ['upload_mbps', 'avg_ul', 'Upload', 'Mbps', '#58a6ff'],
+            ['ping_ms', 'avg_ping', 'Ping', 'ms', '#f0883e'],
+            ['jitter_ms', 'avg_jitter', 'Jitter', 'ms', '#bc8cff'],
+        ];
 
-        const chartDefaults = {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: { duration: 400 },
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: {
-                    labels: { color: '#8b949e', font: { size: 11 }, boxWidth: 10, padding: 14 }
-                },
-                tooltip: {
-                    backgroundColor: '#1c2128',
-                    borderColor: '#30363d',
-                    borderWidth: 1,
-                    titleColor: '#e6edf3',
-                    bodyColor: '#8b949e',
-                    padding: 10,
-                    callbacks: {}
-                }
-            },
-            scales: {
-                x: {
-                    ticks: { color: '#8b949e', font: { size: 10 }, maxTicksLimit: 8 },
-                    grid: { color: 'rgba(48,54,61,.6)' }
-                },
-                y: {
-                    ticks: { color: '#8b949e', font: { size: 10 } },
-                    grid: { color: 'rgba(48,54,61,.6)' }
-                }
-            }
-        };
+        // preferências salvas no navegador
+        function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
+        function save(key, value) { try { localStorage.setItem(key, value); } catch { } }
 
-        Chart.defaults.color = '#8b949e';
+        let host = load('host') || '';
+        let days = load('days') || '30';
+        let seq = 0;
+        $('days').value = days;
+        if (!$('days').value) $('days').value = days = '30';
 
-        let speedChart = null;
-        let latencyChart = null;
-
-        function initCharts() {
-            const ctxS = document.getElementById('chartSpeed').getContext('2d');
-            const ctxL = document.getElementById('chartLatency').getContext('2d');
-
-            speedChart = new Chart(ctxS, {
-                type: 'line',
-                data: { labels: [], datasets: [] },
-                options: {
-                    ...chartDefaults,
-                    scales: {
-                        ...chartDefaults.scales,
-                        y: {
-                            ...chartDefaults.scales.y, beginAtZero: true,
-                            ticks: { ...chartDefaults.scales.y.ticks, callback: v => v + ' Mbps' }
-                        }
-                    }
-                }
-            });
-
-            latencyChart = new Chart(ctxL, {
-                type: 'line',
-                data: { labels: [], datasets: [] },
-                options: {
-                    ...chartDefaults,
-                    scales: {
-                        ...chartDefaults.scales,
-                        y: {
-                            ...chartDefaults.scales.y, beginAtZero: true,
-                            ticks: { ...chartDefaults.scales.y.ticks, callback: v => v + ' ms' }
-                        }
-                    }
-                }
-            });
-        }
-
-        // ── API helpers ──────────────────────────────────────────────────────────
-        async function api(path) {
-            const r = await fetch(path);
-            if (r.status === 401) { window.location = '/login'; return null; }
-            return r.json();
-        }
-
-        function qs(extra = {}) {
-            const p = { days };
-            if (activeHost) p.host = activeHost;
-            Object.assign(p, extra);
-            return '?' + new URLSearchParams(p).toString();
-        }
-
-        // ── Render helpers ───────────────────────────────────────────────────────
-        function fmtDate(ts) {
-            if (!ts) return '—';
-            const d = new Date(ts.endsWith('Z') ? ts : ts + 'Z');
-            return d.toLocaleString('pt-BR', {
-                timeZone: 'America/Sao_Paulo',
-                day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-            });
-        }
-
-        function fmtNum(v, dec = 1) {
-            return v != null ? (+v).toFixed(dec) : '—';
-        }
-
-        function setCard(id, val, unit) {
-            const el = document.getElementById(id);
-            el.innerHTML = val !== null
-                ? `${fmtNum(val)}<span class="card-unit">${unit}</span>`
-                : `—<span class="card-unit">${unit}</span>`;
-        }
-
-        // ── Load hosts → build pills ─────────────────────────────────────────────
-        async function loadHosts() {
-            const hosts = await api('/api/hosts');
-            if (!hosts) return;
-            const container = document.getElementById('hostPills');
-            container.innerHTML = '';
-
-            const allPill = mkPill('Todos', null);
-            container.appendChild(allPill);
-            hosts.forEach(h => container.appendChild(mkPill(h, h)));
-        }
-
-        function mkPill(label, host) {
-            const p = document.createElement('button');
-            p.className = 'pill' + (activeHost === host ? ' active' : '');
-            p.textContent = label;
-            p.addEventListener('click', () => {
-                activeHost = host;
-                document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
-                p.classList.add('active');
-                loadAll();
-            });
-            return p;
-        }
-
-        // ── Load stats → update cards ────────────────────────────────────────────
-        async function loadStats() {
-            const data = await api('/api/stats' + qs());
-            if (!data) return;
-
-            // Se um host estiver ativo, mostra ele. Se for "Todos", ordena os dados para pegar o teste com o horário (timestamp) mais recente de todos
-            const src = activeHost
-                ? (data.latest.find(x => x.host === activeHost) || data.latest[0])
-                : [...data.latest].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
-
-            if (src) {
-                setCard('cDl', src.download_mbps, 'Mbps');
-                setCard('cUl', src.upload_mbps, 'Mbps');
-                setCard('cPing', src.ping_ms, 'ms');
-                setCard('cJitter', src.jitter_ms, 'ms');
-
-                const when = fmtDate(src.timestamp);
-                const who = src.host ? ` · ${src.host}` : '';
-                ['cDlHost', 'cUlHost', 'cPingHost', 'cJitterSub'].forEach(id => {
-                    document.getElementById(id).textContent = when + who;
-                });
-            }
-        }
-
-        // ── Load chart data ───────────────────────────────────────────────────────
-        async function loadCharts() {
-            const rows = await api('/api/results' + qs({ limit: 500 }));
-            if (!rows || !rows.length) return;
-
-            // Ordena os registros pelo tempo de execução
-            const sorted = rows.slice().sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-
-            // 1. Cria uma propriedade temporária com o horário já formatado (por minuto)
-            const rowsWithTimeSlot = sorted.map(r => ({
-                ...r,
-                timeSlot: fmtDate(r.timestamp)
-            }));
-
-            // 2. Extrai os blocos de tempo únicos para o eixo X (elimina os duplicados na mesma janela de minuto)
-            const labels = [...new Set(rowsWithTimeSlot.map(r => r.timeSlot))];
-
-            // Identifica quais hosts precisam ser plotados na tela
-            const hostsToPlot = activeHost ? [activeHost] : [...new Set(sorted.map(r => r.host))];
-
-            const colorPalette = {
-                'Download': { border: '#3fb950', bg: 'rgba(63,185,80,.08)' },
-                'Upload': { border: '#58a6ff', bg: 'rgba(88,166,255,.08)' },
-                'Ping': { border: '#f0883e', bg: 'rgba(240,136,62,.08)' },
-                'Jitter': { border: '#bc8cff', bg: 'rgba(188,140,255,.08)' }
-            };
-
-            const speedDatasets = [];
-            const latencyDatasets = [];
-
-            hostsToPlot.forEach((host, index) => {
-                const hostRows = rowsWithTimeSlot.filter(r => r.host === host);
-
-                // Agrupa usando o timeSlot formatado como chave única do minuto para este host
-                const rowMap = new Map(hostRows.map(r => [r.timeSlot, r]));
-
-                // Alinha perfeitamente as métricas no mesmo slot de tempo global do eixo X
-                const dlData = labels.map(slot => rowMap.has(slot) ? rowMap.get(slot).download_mbps : null);
-                const ulData = labels.map(slot => rowMap.has(slot) ? rowMap.get(slot).upload_mbps : null);
-                const pingData = labels.map(slot => rowMap.has(slot) ? rowMap.get(slot).ping_ms : null);
-                const jitterData = labels.map(slot => rowMap.has(slot) ? rowMap.get(slot).jitter_ms : null);
-
-                const labelSuffix = activeHost ? '' : ` (${host})`;
-                const isSecond = index > 0;
-                const borderDash = isSecond ? [4, 4] : []; // Segunda máquina ganha visual tracejado
-
-                speedDatasets.push(
-                    {
-                        label: `Download${labelSuffix}`,
-                        data: dlData,
-                        borderColor: colorPalette['Download'].border,
-                        backgroundColor: isSecond ? 'transparent' : colorPalette['Download'].bg,
-                        borderWidth: 2,
-                        borderDash: borderDash,
-                        pointRadius: 3,
-                        tension: .3,
-                        fill: !isSecond,
-                        spanGaps: true // Conecta a linha continuamente mesmo pulando os pontos nulos da outra máquina
-                    },
-                    {
-                        label: `Upload${labelSuffix}`,
-                        data: ulData,
-                        borderColor: colorPalette['Upload'].border,
-                        backgroundColor: isSecond ? 'transparent' : colorPalette['Upload'].bg,
-                        borderWidth: 2,
-                        borderDash: borderDash,
-                        pointRadius: 3,
-                        tension: .3,
-                        fill: !isSecond,
-                        spanGaps: true
-                    }
-                );
-
-                latencyDatasets.push(
-                    {
-                        label: `Ping${labelSuffix}`,
-                        data: pingData,
-                        borderColor: colorPalette['Ping'].border,
-                        backgroundColor: isSecond ? 'transparent' : colorPalette['Ping'].bg,
-                        borderWidth: 2,
-                        borderDash: borderDash,
-                        pointRadius: 3,
-                        tension: .3,
-                        fill: !isSecond,
-                        spanGaps: true
-                    },
-                    {
-                        label: `Jitter${labelSuffix}`,
-                        data: jitterData,
-                        borderColor: colorPalette['Jitter'].border,
-                        backgroundColor: isSecond ? 'transparent' : colorPalette['Jitter'].bg,
-                        borderWidth: 2,
-                        borderDash: borderDash,
-                        pointRadius: 3,
-                        tension: .3,
-                        fill: !isSecond,
-                        spanGaps: true
-                    }
-                );
-            });
-
-            speedChart.data.labels = labels;
-            speedChart.data.datasets = speedDatasets;
-            speedChart.update();
-
-            latencyChart.data.labels = labels;
-            latencyChart.data.datasets = latencyDatasets;
-            latencyChart.update();
-        }
-
-        // ── Load recent table ─────────────────────────────────────────────────────
-        async function loadTable() {
-            const rows = await api('/api/recent' + qs({ limit: 50 }));
-            if (!rows) return;
-
-            const tbody = document.getElementById('tableBody');
-            document.getElementById('tableCount').textContent =
-                rows.length ? `${rows.length} registros` : '';
-
-            if (!rows.length) {
-                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Nenhum resultado encontrado</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = rows.map(r => `
-			<tr>
-				<td class="muted">${fmtDate(r.timestamp)}</td>
-				<td><span class="badge-host">${r.host || '—'}</span></td>
-				<td class="val-dl">${fmtNum(r.download_mbps)}</td>
-				<td class="val-ul">${fmtNum(r.upload_mbps)}</td>
-				<td class="val-ping">${fmtNum(r.ping_ms)}</td>
-				<td class="muted">${fmtNum(r.jitter_ms)}</td>
-				<td class="muted" title="${r.server_name || ''}">${r.server_location || '—'}</td>
-				<td>${r.result_url
-                    ? `<a class="result-link" href="${r.result_url}" target="_blank" rel="noopener">↗</a>`
-                    : '<span class="muted">—</span>'
-                }</td>
-			</tr>
-		`).join('');
-        }
-
-        // ── Load all ──────────────────────────────────────────────────────────────
-        async function loadAll() {
-            await Promise.all([loadStats(), loadCharts(), loadTable()]);
-        }
-
-        // ── Days selector ─────────────────────────────────────────────────────────
-        document.getElementById('daysSel').addEventListener('change', e => {
-            days = +e.target.value;
-            loadAll();
+        // todo texto vindo da API passa por aqui antes de ir para o HTML
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        const num = v => v == null ? '—' : Number(v).toFixed(1);
+        const parseDate = ts => new Date(/(Z|[+-]\d\d:?\d\d)$/.test(ts) ? ts : ts + 'Z');
+        const fmtDate = (date, year) => isNaN(date) ? '—' : date.toLocaleString('pt-BR', {
+            timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',
+            year: year ? '2-digit' : undefined, hour: '2-digit', minute: '2-digit',
         });
 
-        // ── Init ──────────────────────────────────────────────────────────────────
-        initCharts();
-        loadHosts();
-        loadAll();
+        async function api(path, params = {}) {
+            const res = await fetch(path + '?' + new URLSearchParams(params), { cache: 'no-store' });
+            if (res.status === 401) {
+                location.href = '/login';
+                return new Promise(() => { });  // interrompe enquanto redireciona
+            }
+            if (!res.ok) throw new Error(`${path} respondeu ${res.status}`);
+            return res.json();
+        }
+
+        function renderHosts(hosts) {
+            $('hosts').innerHTML = ['', ...hosts].map(h =>
+                `<button data-host="${esc(h)}" aria-pressed="${h === host}">${esc(h || 'Todos')}</button>`
+            ).join('');
+        }
+
+        function renderCards({ latest, averages }) {
+            const list = host ? latest.filter(r => r.host === host) : latest;
+            const last = [...list].sort((a, b) => parseDate(b.timestamp) - parseDate(a.timestamp))[0];
+            $('cards').innerHTML = METRICS.map(([key, avg, name, unit, color]) => `
+    <div class="box card" style="--c:${color}">
+      <span>${name}</span>
+      <strong>${num(last?.[key])}<small>${unit}</small></strong>
+      <p>Média no período: ${num(averages[avg])} ${unit}${last ? ' · ' + esc(last.host) : ''}</p>
+    </div>`).join('');
+            $('updated').textContent = last ? 'Último teste: ' + fmtDate(parseDate(last.timestamp)) : 'Sem resultados';
+        }
+
+        function makeChart(id, unit) {
+            if (!window.Chart) return null;  // CDN fora do ar não derruba a página
+            Chart.defaults.color = '#8b949e';
+            Chart.defaults.borderColor = '#30363d80';
+            return new Chart($(id), {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: { legend: { labels: { boxWidth: 10, boxHeight: 10 } } },
+                    scales: {
+                        x: { ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+                        y: { beginAtZero: true, ticks: { callback: v => `${v} ${unit}` } },
+                    },
+                },
+            });
+        }
+        const charts = [makeChart('speed', 'Mbps'), makeChart('latency', 'ms')];
+
+        function renderCharts(rows) {
+            // agrupa por minuto usando a data completa (não mistura anos diferentes)
+            const minute = r => Math.floor(parseDate(r.timestamp) / 60000);
+            const slots = [...new Set(rows.map(minute))].sort((a, b) => a - b);
+            const hosts = [...new Set(rows.map(r => r.host))];
+            const maps = hosts.map(h => new Map(rows.filter(r => r.host === h).map(r => [minute(r), r])));
+
+            charts.forEach((chart, i) => {
+                if (!chart) return;
+                chart.data.labels = slots.map(s => fmtDate(new Date(s * 60000), days > 90));
+                chart.data.datasets = maps.flatMap((map, n) =>
+                    METRICS.slice(i * 2, i * 2 + 2).map(([key, , name, , color]) => ({
+                        label: host ? name : `${name} (${hosts[n]})`,
+                        data: slots.map(s => map.get(s)?.[key] ?? null),
+                        borderColor: color, backgroundColor: color,
+                        borderDash: n ? [5 * n, 4] : [],
+                        borderWidth: 2, tension: .25, spanGaps: true,
+                        pointRadius: slots.length > 80 ? 0 : 2.5,
+                    })));
+                chart.options.animation = slots.length > 500 ? false : { duration: 400 };
+                chart.update();
+            });
+        }
+
+        function renderTable(rows) {
+            $('count').textContent = rows.length ? `(${rows.length} mais recentes)` : '';
+            $('rows').innerHTML = rows.map(r => {
+                const link = /^https?:\/\//i.test(r.result_url || '')
+                    ? `<a href="${esc(r.result_url)}" target="_blank" rel="noopener noreferrer">ver</a>` : '—';
+                return `<tr>
+      <td>${fmtDate(parseDate(r.timestamp), true)}</td><td>${esc(r.host)}</td>
+      ${METRICS.map(([key, , , unit, color]) => `<td style="color:${color}">${num(r[key])} ${unit}</td>`).join('')}
+      <td title="${esc(r.server_name)}">${esc(r.server_location || '—')}</td><td>${link}</td></tr>`;
+            }).join('') || '<tr><td colspan="8" class="muted">Nenhum resultado neste período. Escolha um período maior.</td></tr>';
+        }
+
+        async function refresh() {
+            const id = ++seq;
+            const filter = host ? { host } : {};
+            try {
+                const [hosts, stats, rows, recent] = await Promise.all([
+                    api('/api/hosts'),
+                    api('/api/stats', { days, ...filter }),
+                    api('/api/results', { days, limit: 5000, ...filter }),
+                    api('/api/recent', { limit: 50, ...filter }),
+                ]);
+                if (id !== seq) return;  // resposta antiga: o filtro já mudou
+                if (host && !hosts.includes(host)) { host = ''; save('host', ''); return refresh(); }
+                renderHosts(hosts);
+                renderCards(stats);
+                renderCharts(rows);
+                renderTable(recent);
+                $('error').hidden = true;
+            } catch (err) {
+                if (id !== seq) return;
+                $('error').textContent = `Não foi possível carregar os dados (${err.message}). Clique em SpeedWatch para tentar de novo.`;
+                $('error').hidden = false;
+            }
+        }
+
+        $('hosts').addEventListener('click', e => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            host = button.dataset.host;
+            save('host', host);
+            refresh();
+        });
+        $('days').addEventListener('change', e => { days = e.target.value; save('days', days); refresh(); });
+        $('reload').addEventListener('click', refresh);
+
+        // atualiza a cada 5 min, só com a aba visível
+        setInterval(() => { if (!document.hidden) refresh(); }, 300000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+        refresh();
     </script>
 </body>
 
